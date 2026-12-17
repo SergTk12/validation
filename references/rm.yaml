@@ -1,0 +1,63 @@
+# ==============================================================================
+# Файл спецификации стандартных образцов (Reference Materials, RM)
+# ==============================================================================
+
+reference_materials:
+  - name: "Афлатоксин B1 (стандартный образец)"
+    manufacturer: "Sigma-Aldrich"
+    catalog_number: "A6636-5MG"
+    purity_percent: 98.5
+    purity_expanded_uncertainty_percent: 1.2
+    solvent: "Ацетонитрил для ВЭЖХ"
+    solvent_manufacturer: "Merck"
+    solvent_catalog_number: "1.00030.1000"
+    solvent_purity_percent: 99.9
+
+  - name: "Охратоксин A (стандартный образец)"
+    manufacturer: "Sigma-Aldrich"
+    catalog_number: "O1877-5MG"
+    purity_percent: 99.1
+    purity_expanded_uncertainty_percent: 1.0
+    solvent: "Метанол"
+    solvent_manufacturer: "Honeywell"
+    solvent_catalog_number: "34860"
+    solvent_purity_percent: 99.9
+
+  - name: "Фумонизин B1 (Fumonisin B1 solid)"
+    manufacturer: "Qingdao IniKem BioPharmaTech Co.,Ltd"
+    catalog_number: "IK-FB1"
+    lot_number: "N016-192-01"
+    cas_number: "116355-83-0"
+    molecular_weight: 721.83
+    purity_percent: 99.1
+    purity_expanded_uncertainty_percent: 0.9
+    solvent: "Метанол х.ч. / для ВЭЖХ"
+    solvent_manufacturer: "Химмед / Merck"
+    solvent_catalog_number: "1.06007.1000"
+    solvent_purity_percent: 99.9
+
+  - name: "Фумонизин B2 (Fumonisin B2 solid)"
+    manufacturer: "Qingdao IniKem BioPharmaTech Co.,Ltd"
+    catalog_number: "IK-FB2"
+    lot_number: "N016B-104"
+    cas_number: "116355-84-1"
+    molecular_weight: 705.84
+    purity_percent: 99.4
+    purity_expanded_uncertainty_percent: 0.6
+    solvent: "Метанол х.ч. / для ВЭЖХ"
+    solvent_manufacturer: "Химмед / Merck"
+    solvent_catalog_number: "1.06007.1000"
+    solvent_purity_percent: 99.9
+
+  - name: "Фумонизин B3 (Fumonisin B3 solid)"
+    manufacturer: "Qingdao IniKem BioPharmaTech Co.,Ltd"
+    catalog_number: "IK-FB3"
+    lot_number: "N018B-099"
+    cas_number: "1422359-85-0"
+    molecular_weight: 705.84
+    purity_percent: 99.5
+    purity_expanded_uncertainty_percent: 0.5
+    solvent: "Метанол х.ч. / для ВЭЖХ"
+    solvent_manufacturer: "Химмед / Merck"
+    solvent_catalog_number: "1.06007.1000"
+    solvent_purity_percent: 99.9

@@ -1,0 +1,15 @@
+{
+    "mcpServers": {
+        "notebooklm": {
+            "command": "uvx",
+            "args": [
+                "--from",
+                "notebooklm-mcp-cli",
+                "notebooklm-mcp"
+            ],
+            "env": {
+                "NOTEBOOKLM_DEFAULT_ID": "2ae4c77a-5652-464e-aba6-959bf2d01e73"
+            }
+        }
+    }
+}
