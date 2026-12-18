@@ -7,8 +7,9 @@ subagent: true
 inheritCustomizations: true
 inheritMcp: true
 tools:
-  - view_file
-  - find_by_name
+  - read_file
+  - run_command
+  - manage_task
   - invoke_subagent
   - send_message
   - call_mcp_tool

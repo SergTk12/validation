@@ -6,10 +6,11 @@ mainAgent: true
 subagent: true
 inheritCustomizations: true
 tools:
-  - view_file
+  - read_file
   - write_file
   - edit_file
   - run_command
+  - manage_task
 ---
 
 # Роль: Технический писатель

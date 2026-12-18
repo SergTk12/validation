@@ -11,7 +11,7 @@
 
 ### 1. Правила и база знаний
 - **`AGENTS.md`** — глобальные правила проекта (Always-On Rules): запрет на хардкодинг формул, независимость от аналита, запрос недостающих данных через консольный ввод `input()`, строгий запрет на таблицы в финальном Markdown-отчёте.
-- **`.agents/mcp_config.json`** — конфигурация MCP-сервера `notebooklm` (GeminiNotebook) для поиска нормативной документации и расчётных моделей.
+- **`.agents/mcp_config.json`** — эталонная конфигурация MCP-сервера `notebooklm` (GeminiNotebook) для поиска нормативной документации и расчётных моделей (в Antigravity App подключается через глобальную конфигурацию MCP).
 - **`references/normative_formulas.md`** — нормативный справочник и реестр символьных формул для автоматического парсинга в `SymPy`.
 - **`references/rm.yaml`** — спецификации стандартных образцов (RM), их чистота, неопределённость и параметры растворителей.
 
@@ -55,11 +55,10 @@ validation/
 ├── AGENTS.md                            # Глобальные правила проекта (Always-On Rules)
 ├── README.md                            # Документация проекта
 ├── requirements.txt                     # Базовые Python-зависимости
-├── date.txt                             # Служебная метка даты
 ├── apply_and_verify.py                  # Скрипт правки формул в data/std_fum.xlsx
 ├── verify_all.py                        # Верификация data/std_fum.xlsx через SymPy и справочник формул
 ├── .agents/
-│   ├── mcp_config.json                  # Конфигурация MCP-сервера notebooklm
+│   ├── mcp_config.json                  # Эталон конфигурации MCP-сервера notebooklm
 │   ├── agents/                          # Определения агентов для Antigravity App
 │   │   ├── lab-director.md              # Оркестратор и руководитель лаборатории
 │   │   ├── lab-assistant.md             # Лаборант
@@ -83,7 +82,7 @@ validation/
 │   ├── references methods/              # Эталонные методики (МИ PEN.docx, МИ_М1.docx)
 │   └── references reports/              # Эталонные отчёты (Отчет PEN.docx, Отчет М1.docx)
 ├── data/                                # Первичные экспериментальные данные, CoA и методики
-├── reports/                             # Сгенерированные валидационные отчёты (.md, .docx, .xlsx)
+├── reports/                             # Отчёты, методики и материалы аудита (audit/, method/, report/)
 ├── src/                                 # Модули утилит и инструментов
 │   ├── tools/
 │   │   ├── sympy_calc_tool.py           # Калькулятор на базе SymPy
@@ -91,11 +90,16 @@ validation/
 │   │   └── lab_input_tool.py            # Чтение references/rm.yaml и консольный ввод
 │   └── utils/
 │       └── reporter.py                  # Очистка от таблиц и сохранение отчётов в reports/
-└── tests/                               # Модульные тесты для src/
-    ├── test_sympy_calc.py
+└── tests/                               # Модульные и интеграционные тесты
     ├── test_experiment_simulator.py
-    ├── test_yaml_reader.py
-    └── test_reporter.py
+    ├── test_reporter.py
+    ├── test_skill_matrix_generator.py
+    ├── test_skill_md_formatter.py
+    ├── test_skill_statistics.py
+    ├── test_skill_sympy_calculator.py
+    ├── test_sympy_calc.py
+    ├── test_verify_all.py
+    └── test_yaml_reader.py
 ```
 
 ---
@@ -105,7 +109,7 @@ validation/
 ### 1. Запуск через Antigravity App
 Проект предназначен для запуска непосредственно из **Google Antigravity App** — отдельная настройка API-ключей в `.env` для работы агентов не требуется:
 1. Откройте папку `validation` как проект (workspace) в **Antigravity App**.
-2. Приложение автоматически подхватит правила `AGENTS.md`, команду агентов из `.agents/agents/`, навыки из `.agents/skills/` и MCP-конфигурацию `.agents/mcp_config.json`.
+2. Приложение автоматически подхватит правила `AGENTS.md`, команду агентов из `.agents/agents/` и навыки из `.agents/skills/` (MCP-сервер `notebooklm` подключается через глобальную конфигурацию MCP Antigravity по шаблону `.agents/mcp_config.json`).
 3. Выберите главного оркестратора **`lab-director`** (или нужного профильного агента) в меню выбора агента и сформулируйте задачу по валидации методики.
 
 ### 2. Локальное Python-окружение для скриптов и тестов

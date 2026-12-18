@@ -7,9 +7,9 @@ subagent: true
 inheritCustomizations: true
 inheritMcp: true
 tools:
-  - view_file
-  - grep_search
+  - read_file
   - run_command
+  - manage_task
   - call_mcp_tool
 ---
 

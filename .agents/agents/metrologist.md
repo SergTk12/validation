@@ -8,8 +8,11 @@ inheritCustomizations: true
 inheritMcp: true
 commandExecutionPolicy: auto
 tools:
-  - view_file
+  - read_file
+  - write_file
+  - edit_file
   - run_command
+  - manage_task
   - call_mcp_tool
 ---
 
