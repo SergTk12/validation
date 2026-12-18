@@ -48,9 +48,15 @@ def read_rm_yaml_tool(file_path: str = "rm.yaml") -> str:
     """
     print(f"[ИНСТРУМЕНТ RM] Чтение параметров стандартных образцов из: {file_path}")
     if not os.path.exists(file_path):
-        alt_path = os.path.join("references", file_path)
-        if os.path.exists(alt_path):
-            file_path = alt_path
+        project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        candidates = (
+            os.path.join("references", file_path),
+            os.path.join(project_root, file_path),
+            os.path.join(project_root, "references", os.path.basename(file_path)),
+        )
+        resolved = next((p for p in candidates if os.path.exists(p)), None)
+        if resolved:
+            file_path = resolved
         else:
             error_msg = f"[ОШИБКА] Файл стандартных образцов {file_path} не найден!"
             print(error_msg)
@@ -72,7 +78,11 @@ def read_rm_yaml_tool(file_path: str = "rm.yaml") -> str:
                 f"  - Наименование (name): {mat.get('name')}\n"
                 f"  - Производитель (manufacturer): {mat.get('manufacturer')}\n"
                 f"  - Каталожный номер (catalog_number): {mat.get('catalog_number')}\n"
+                f"  - Номер серии (lot_number): {mat.get('lot_number', 'не указан')}\n"
+                f"  - CAS-номер (cas_number): {mat.get('cas_number', 'не указан')}\n"
+                f"  - Молярная масса (molecular_weight): {mat.get('molecular_weight', 'не указана')}\n"
                 f"  - Массовая доля основного вещества P_RM: {mat.get('purity_percent')}%\n"
+                f"  - Допуск чистоты ΔP_RM: {mat.get('purity_tolerance_percent', 'не указан')}\n"
                 f"  - Расширенная неопределенность U (P_RM): {mat.get('purity_expanded_uncertainty_percent', 'не указана')}%\n"
                 f"  - Растворитель: {mat.get('solvent')}\n"
                 f"  - Производитель растворителя: {mat.get('solvent_manufacturer')}\n"

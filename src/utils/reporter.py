@@ -7,59 +7,23 @@
 """
 
 import os
-import re
+import sys
 from datetime import datetime
+
+_PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+_REPORT_SKILL_DIR = os.path.join(_PROJECT_ROOT, ".agents", "skills", "report_generation")
+if _REPORT_SKILL_DIR not in sys.path:
+    sys.path.insert(0, _REPORT_SKILL_DIR)
+
+from md_formatter import strip_markdown_tables
 
 
 def validate_and_clean_report_no_tables(content: str) -> str:
     """
-    Проверяет текст отчета на отсутствие таблиц Markdown.
-    Если таблицы случайно сформированы LLM, преобразует их в списки ключ-значение.
-    
-    :param content: Исходный текст Markdown.
-    :return: Текст, гарантированно не содержащий таблиц.
+    Проверяет текст отчета на отсутствие таблиц Markdown (с сохранением формул LaTeX).
+    Делегирует очистку каноническому модулю `md_formatter.strip_markdown_tables`.
     """
-    lines = content.splitlines()
-    cleaned_lines = []
-    
-    table_header_cells = []
-    is_in_table = False
-
-    for line in lines:
-        stripped = line.strip()
-        # Проверяем, является ли строка строкой таблицы (начинается и заканчивается на |)
-        if stripped.startswith("|") and stripped.endswith("|"):
-            # Проверяем, является ли строка разделителем заголовка таблицы вида |---|---|
-            if re.match(r"^\|(\s*:?-+:?\s*\|)+$", stripped):
-                is_in_table = True
-                continue  # Пропускаем разделитель таблицы
-
-            cells = [c.strip() for c in stripped.strip("|").split("|")]
-
-            if not is_in_table and not table_header_cells:
-                # Это строка заголовка таблицы
-                table_header_cells = cells
-                continue
-            elif is_in_table and table_header_cells:
-                # Это строка данных таблицы: преобразуем в маркированный список ключ-значение
-                cleaned_lines.append("")
-                cleaned_lines.append(f"- **Запись таблицы:**")
-                for col_name, cell_val in zip(table_header_cells, cells):
-                    cleaned_lines.append(f"  * **{col_name}**: {cell_val}")
-                continue
-            else:
-                # Обычная строка с ячейками
-                cleaned_lines.append(f"- " + ", ".join(cells))
-                continue
-        else:
-            # Выход из режима таблицы при встрече обычной строки
-            if is_in_table:
-                is_in_table = False
-                table_header_cells = []
-            cleaned_lines.append(line)
-
-    result_text = "\n".join(cleaned_lines)
-    return result_text
+    return strip_markdown_tables(content)
 
 
 def save_validation_report(report_markdown: str, output_dir: str = "./reports") -> str:

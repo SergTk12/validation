@@ -431,6 +431,7 @@ $$CR_{nt} = \frac{X_{50\%, ref}}{X_{50\%, nt}} \cdot 100$$
 - **level_mid_arith**: `(C_min + C_max) / 2`
 - **c_stock_salt**: `(10**6 * m_RM * M_M * P_RM) / (100 * M_MX * V_k0)`
 - **c_stock_base**: `(m_RM * P_RM) / (V_k0 * 100)`
+- **c_stock_pure_ug**: `(10**3 * m_RM * P_RM) / (100 * V_k0)`
 - **c_stock_pure_ng**: `(10000 * m_RM * P_RM) / V_k0`
 - **c_working_dilution**: `(V_st_i * C_prev) / V_k_i`
 - **c_working_tube**: `(V_st_i * C_prev) / (V_st_i + V_solv_i)`
@@ -496,6 +497,11 @@ $$CR_{nt} = \frac{X_{50\%, ref}}{X_{50\%, nt}} \cdot 100$$
 ### 9.7. Предел количественного определения ($LQ$), градуировка ИФА и перекрестная реактивность
 - **loq_from_std**: `(10 * S_LQ) / sqrt(n)`
 - **loq_with_blank**: `10 * S_LQ * sqrt(1 / n + 1 / n_b)`
+- **elisa_relative_binding**: `B_i / B_0`
+- **elisa_slope_b**: `(m * sum_XY - sum_X * sum_Y) / (m * sum_X2 - sum_X**2)`
+- **elisa_intercept_a**: `(sum_Y - b * sum_X) / m`
+- **elisa_pearson_r**: `(m * sum_XY - sum_X * sum_Y) / sqrt((m * sum_X2 - sum_X**2) * (m * sum_Y2 - sum_Y**2))`
+- **elisa_r_squared**: `r_corr**2`
 - **elisa_calib_b_over_b0**: `a + b * log(C)`
 - **elisa_conc_from_response**: `F * exp((Y_x - a) / b)`
 - **elisa_ic50**: `exp((0.5 - a) / b)`

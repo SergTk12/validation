@@ -38,6 +38,12 @@ class TestReporter(unittest.TestCase):
         self.assertIn("**Диапазон, мкг/кг**: 1.0 - 1.5", cleaned)
         self.assertIn("**Обоснование**: По СТБ ИСО 5725-1", cleaned)
 
+    def test_preserves_latex_pipes_in_reporter(self):
+        """Проверка, что validate_and_clean_report_no_tables сохраняет модуль |...| в LaTeX."""
+        md = "# Формула\n\n$$s = \\frac{|a - b|}{\\sqrt{2}}$$\n"
+        cleaned = validate_and_clean_report_no_tables(md)
+        self.assertIn("|a - b|", cleaned)
+
     def test_save_report(self):
         """Проверка физического сохранения файла отчета."""
         sample_report = (

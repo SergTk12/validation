@@ -124,6 +124,14 @@ class TestExperimentSimulator(unittest.TestCase):
         self.assertIn("Матрица экспериментальных данных", output)
         self.assertNotIn("|", output, "Вывод инструмента содержит символ таблицы '|'!")
 
+    def test_varying_series_counts(self):
+        """Проверка динамических границ Кохрена и Граббса для p=3 и p=5 серий."""
+        for num_series in (3, 5):
+            res = simulate_experiment_matrix(num_series=num_series, random_seed=42)
+            self.assertEqual(res["num_series"], num_series)
+            for lvl in (1, 2, 3):
+                self.assertEqual(len(res["matrix_data"][lvl]), num_series)
+
 
 if __name__ == "__main__":
     unittest.main()

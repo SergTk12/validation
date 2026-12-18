@@ -13,10 +13,18 @@ class TestRMYamlReader(unittest.TestCase):
         """Проверка чтения эталонного файла rm.yaml."""
         output = read_rm_yaml_tool("rm.yaml")
         
-        self.assertIn("успешно загружено стандартных образцов", output)
-        self.assertIn("Афлатоксин B1", output)
-        self.assertIn("98.5%", output)
-        self.assertIn("Ацетонитрил", output)
+        self.assertIn("успешно загружено стандартных образцов: 3", output)
+        self.assertIn("Фумонизин B1", output)
+        self.assertIn("Cayman Chemical", output)
+        self.assertIn("62580", output)
+        self.assertIn("Фумонизин B2", output)
+        self.assertIn("Toronto Research Chemicals", output)
+        self.assertIn("F862755", output)
+        self.assertIn("Фумонизин B3", output)
+        self.assertIn("Qingdao IniKem BioPharmaTech Co.,Ltd", output)
+        self.assertIn("IK-FB3", output)
+        self.assertIn("99.5%", output)
+        self.assertIn("0.5%", output)
 
 
 if __name__ == "__main__":

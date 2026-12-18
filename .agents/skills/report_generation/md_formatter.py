@@ -70,22 +70,64 @@ def dict_to_hierarchical_list(data, indent_level: int = 0) -> str:
     return "\n".join(lines)
 
 
+_LATEX_OR_ESCAPED_DOLLAR_RE = re.compile(
+    r"\\\$|\$\$.*?\$\$|\$(?!\$)(?:\\.|[^$\n])+?\$",
+    re.DOTALL
+)
+
+
+def _mask_latex_math(markdown_text: str) -> tuple[str, list[str]]:
+    """
+    Заменяет валидные блоки LaTeX (`$$...$$` и `$...$`) на плейсхолдеры,
+    чтобы символы модуля `|...|` внутри формул не воспринимались как таблицы
+    и не искажались при очистке текста. Экранированный `\\$` сохраняется как есть.
+    """
+    math_spans: list[str] = []
+
+    def _repl(match: re.Match) -> str:
+        token = match.group(0)
+        if token == r"\$":
+            return token
+        idx = len(math_spans)
+        math_spans.append(token)
+        return f"\x00MATH_{idx}\x00"
+
+    masked = _LATEX_OR_ESCAPED_DOLLAR_RE.sub(_repl, markdown_text)
+    return masked, math_spans
+
+
+def _unmask_latex_math(text: str, math_spans: list[str]) -> str:
+    """Восстанавливает ранее замаскированные блоки LaTeX."""
+    for idx, span in enumerate(math_spans):
+        text = text.replace(f"\x00MATH_{idx}\x00", span)
+    return text
+
+
 def strip_markdown_tables(markdown_text: str) -> str:
     """
     Находит и преобразует любые таблицы Markdown (с символами |) в иерархические списки,
-    а также удаляет любые остаточные вертикальные черты табличной разметки.
+    а также удаляет любые остаточные вертикальные черты табличной разметки вне LaTeX-формул.
     """
-    lines = markdown_text.splitlines()
+    masked_text, math_spans = _mask_latex_math(markdown_text)
+    lines = masked_text.splitlines()
     cleaned_lines = list()
     header_cells = list()
     in_table = False
     sep_pattern = re.compile(r"^\|(\s*:?-+:?\s*\|)+$")
 
+    def _flush_pending_header():
+        nonlocal header_cells, in_table
+        if header_cells and not in_table:
+            cleaned_lines.append("- " + "; ".join(header_cells))
+        header_cells = list()
+        in_table = False
+
     for line in lines:
         stripped = line.strip()
-        if stripped.startswith("|") and stripped.endswith("|"):
+        if stripped.startswith("|") and stripped.endswith("|") and len(stripped) >= 2:
             if sep_pattern.match(stripped):
-                in_table = True
+                if header_cells:
+                    in_table = True
                 continue
 
             raw_cells = stripped.strip("|").split("|")
@@ -93,6 +135,11 @@ def strip_markdown_tables(markdown_text: str) -> str:
 
             if not in_table and not header_cells:
                 header_cells = cells
+                continue
+            elif not in_table and header_cells:
+                # Предыдущая строка с `|` не имела разделителя заголовка таблицы
+                _flush_pending_header()
+                cleaned_lines.append("- " + "; ".join(cells))
                 continue
             elif in_table and header_cells:
                 cleaned_lines.append("")
@@ -105,25 +152,33 @@ def strip_markdown_tables(markdown_text: str) -> str:
                 continue
         else:
             if in_table or header_cells:
-                in_table = False
-                header_cells = list()
+                _flush_pending_header()
             if "|" in line:
                 line = line.replace("|", "/")
             cleaned_lines.append(line)
 
+    if in_table or header_cells:
+        _flush_pending_header()
+
     result = "\n".join(cleaned_lines)
-    result = re.sub(r"</?(?:table|tr|td|th)\b.*?>", "", result, flags=re.IGNORECASE)
-    return result
+    result = re.sub(
+        r"</?(?:table|thead|tbody|tfoot|tr|td|th|caption|colgroup|col)\b.*?>",
+        "",
+        result,
+        flags=re.IGNORECASE
+    )
+    return _unmask_latex_math(result, math_spans)
 
 
 def verify_report_compliance(markdown_text: str) -> dict:
     """
     Проверяет соответствие отчета архитектурным требованиям:
-    - Полное отсутствие символов табличной разметки | и тегов <table>;
+    - Полное отсутствие символов табличной разметки | (вне формул LaTeX) и тегов <table>;
     - Сбалансированность блочных формул LaTeX $$...$$.
     """
-    pipe_count = markdown_text.count("|")
-    html_table_count = len(re.findall(r"<table", markdown_text, flags=re.IGNORECASE))
+    masked_outside_math, _ = _mask_latex_math(markdown_text)
+    pipe_count = masked_outside_math.count("|")
+    html_table_count = len(re.findall(r"<table\b", markdown_text, flags=re.IGNORECASE))
     double_dollar_count = markdown_text.count("$$")
     latex_balanced = (double_dollar_count % 2 == 0)
 
@@ -172,7 +227,7 @@ def main():
         if not os.path.exists(args.check):
             print(f"ОШИБКА: Файл {args.check} не найден.", file=sys.stderr)
             sys.exit(1)
-        with open(args.check, "r", encoding="utf-8") as f:
+        with open(args.check, "r", encoding="utf-8-sig") as f:
             text = f.read()
         report_check = verify_report_compliance(text)
         print(json.dumps(report_check, ensure_ascii=False, indent=2))
@@ -181,7 +236,7 @@ def main():
         return
 
     if args.from_json:
-        with open(args.from_json, "r", encoding="utf-8") as f:
+        with open(args.from_json, "r", encoding="utf-8-sig") as f:
             data = json.load(f)
         formatted_md = "# Отчет по результатам расчетов валидации\n\n" + dict_to_hierarchical_list(data)
         saved_path = save_formatted_report(formatted_md, output_path=args.output)
@@ -189,7 +244,7 @@ def main():
         return
 
     if args.input:
-        with open(args.input, "r", encoding="utf-8") as f:
+        with open(args.input, "r", encoding="utf-8-sig") as f:
             raw_md = f.read()
         saved_path = save_formatted_report(raw_md, output_path=args.output)
         print(f"Отчет очищен от таблиц и сохранен: {saved_path}")

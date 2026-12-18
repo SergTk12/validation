@@ -87,6 +87,30 @@ class TestSympyCalculationTool(unittest.TestCase):
         self.assertIn("Точный результат", result_text)
         self.assertIn("**3**", result_text)
 
+    def test_latex_extensions_and_zero_division_guard(self):
+        """Проверка поддержки \\frac с вложенными скобками, \\,, \\mathrm и защиты от 0/0."""
+        res_nested = sympy_calculation_tool(
+            r"\frac{a_{1}}{b_{2}} + \frac{\Delta_0}{V_{\mathrm{k}}}",
+            json.dumps({"a_1": 6.0, "b_2": 2.0, "delta_0": 1.0, "V_k": 2.0}),
+            "Сложный LaTeX",
+        )
+        self.assertIn("Точный результат", res_nested)
+        self.assertIn("3.5", res_nested)
+
+        res_spacing = sympy_calculation_tool(
+            r"a\,+\,b",
+            json.dumps({"a": 2.0, "b": 5.0}),
+            "LaTeX пробелы",
+        )
+        self.assertIn("**7**", res_spacing)
+
+        res_nan = sympy_calculation_tool(
+            "a / b",
+            json.dumps({"a": 0.0, "b": 0.0}),
+            "Деление 0 на 0",
+        )
+        self.assertIn("ОШИБКА SYMPY", res_nan)
+
 
 if __name__ == "__main__":
     unittest.main()
