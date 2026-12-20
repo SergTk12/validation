@@ -1,0 +1,59 @@
+# ==============================================================================
+# Файл спецификации стандартных образцов (Reference Materials, RM)
+# Данные приведены в соответствие с сертификатами (CoA) из папки COA
+# ==============================================================================
+
+reference_materials:
+
+  - name: "Фумонизин B1 (Fumonisin B1)"
+    manufacturer: "Cayman Chemical"
+    catalog_number: "62580"
+    lot_number: "0659897"
+    cas_number: "116355-83-0"
+    molecular_formula: "C34H59NO15"
+    molecular_weight: 721.80
+    expiration_date: "2029-08-14"
+    purity_specification: "≥95%"
+    tlc_purity_percent: 100.0
+    purity_percent: 95.0
+    purity_tolerance_percent: 5.0
+    purity_expanded_uncertainty_percent: null # в CoA U не указана; в расчетах принята прямоугольная модель (P=95%, ΔP=5%)
+    solvent: null # твердый СО, растворитель в CoA не регламентирован
+    solvent_manufacturer: null
+    solvent_catalog_number: null
+    solvent_purity_percent: null
+
+  - name: "Фумонизин B2 (Fumonisin B2)"
+    manufacturer: "Toronto Research Chemicals"
+    catalog_number: "F862755"
+    lot_number: "712378766-1-2"
+    cas_number: "116355-84-1"
+    molecular_formula: "C34H59NO14"
+    molecular_weight: 705.83
+    test_date: "2026-05-21"
+    retest_date: "2030-05-19"
+    purity_specification: ">95%"
+    hplc_purity_percent: 99.44
+    purity_percent: 95.0
+    purity_tolerance_percent: 5.0
+    purity_expanded_uncertainty_percent: null # в CoA U не указана (указана спецификация >95%, HPLC Purity 99.44% ELSD)
+    solvent: null # твердый СО (в CoA указана растворимость: DMSO, Methanol slightly)
+    solvent_manufacturer: null
+    solvent_catalog_number: null
+    solvent_purity_percent: null
+
+  - name: "Фумонизин B3 (Fumonisin B3 solid)"
+    manufacturer: "Qingdao IniKem BioPharmaTech Co.,Ltd"
+    catalog_number: "IK-FB3"
+    lot_number: "N018B-099"
+    cas_number: "1422359-85-0"
+    molecular_formula: "C34H59NO14"
+    molecular_weight: 705.84
+    date_manufactured: "2024-01-24"
+    expiration_date: "2029-01-23"
+    purity_percent: 99.5
+    purity_expanded_uncertainty_percent: 0.5 # Expanded uncertainty U (k=2) according to GUM (HPLC-ELSD)
+    solvent: "Метанол х.ч. / для ВЭЖХ"
+    solvent_manufacturer: "Химмед / Merck"
+    solvent_catalog_number: "1.06007.1000"
+    solvent_purity_percent: 99.9
