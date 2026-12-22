@@ -91,6 +91,18 @@ class TestSkillStatistics(unittest.TestCase):
         self.assertAlmostEqual(gost["t_crit"], 2.365, places=3)
         self.assertGreater(gost["expanded_uncertainty_full_percent"], 0.0)
 
+        res_excel = anova_precision_analysis(
+            series,
+            nominal_value=0.13,
+            u_ref_rel=3.694,
+            include_full_gost=True,
+            fr_model="student",
+        )
+        gost_ex = res_excel["gost_full"]
+        self.assertEqual(gost_ex["fr_model"], "student")
+        expected_u_fr = round(100.0 * (2.365 * gost_ex["u_recovery"]) / (1.96 * gost_ex["r_mean"]), 2)
+        self.assertAlmostEqual(gost_ex["u_rel_fR_percent"], expected_u_fr, places=1)
+
         md = format_statistics_report(res)
         self.assertNotIn("|", md)
         self.assertIn("ГОСТ 34100", md)

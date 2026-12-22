@@ -247,7 +247,8 @@ def evaluate_gost_limits_and_bias(
     formulas_file: str,
     formulas_map: dict,
     k_repro: float = 1.4,
-    alpha: float = 0.05
+    alpha: float = 0.05,
+    fr_model: str = "full"
 ) -> dict:
     """
     Рассчитывает оценку значимости смещения (СТБ ИСО 5725-4), пределы прецизионности
@@ -286,14 +287,25 @@ def evaluate_gost_limits_and_bias(
     ).get("result")) if u_r > 0.0 else 0.0
 
     t_cr = float(scipy_stats.t.isf(alpha / 2.0, n_total - 1))
-    u_rel_fr = float(evaluate_formula(
-        get_normative_expr("u_rel_fR_full", "(1 / R_mean) * sqrt(((1 - R_mean) / t_cr)**2 + u_R**2)", formulas_file, formulas_map),
-        {"R_mean": r_mean, "t_cr": t_cr, "u_R": u_r},
-        "Относительная неопределенность смещения u(f_R)/f_R"
-    ).get("result"))
+    if fr_model == "student":
+        t_cr_excel = round(t_cr, 3)
+        u_rel_fr = float(evaluate_formula(
+            get_normative_expr("u_rel_fR_student", "(t_cr * u_R) / (1.96 * R_mean)", formulas_file, formulas_map),
+            {"t_cr": t_cr_excel, "u_R": u_r, "R_mean": r_mean},
+            "Относительная неопределенность смещения u(f_R)/f_R (формула Excel)"
+        ).get("result"))
+    elif fr_model == "full":
+        u_rel_fr = float(evaluate_formula(
+            get_normative_expr("u_rel_fR_full", "(1 / R_mean) * sqrt(((1 - R_mean) / t_cr)**2 + u_R**2)", formulas_file, formulas_map),
+            {"R_mean": r_mean, "t_cr": t_cr, "u_R": u_r},
+            "Относительная неопределенность смещения u(f_R)/f_R"
+        ).get("result"))
+    else:
+        raise ValueError(f"Неизвестная модель u(f_R)/f_R: {fr_model!r}. Ожидалось 'full' или 'student'.")
     u_rel_fr_pct = u_rel_fr * 100.0
 
     limits = {
+        "fr_model": fr_model,
         "r_mean": round(r_mean, 4),
         "u_recovery": round(u_r, 5),
         "t_calc": round(t_calc, 3),
@@ -362,7 +374,8 @@ def anova_precision_analysis(
     nominal_value: float = 1.0,
     formulas_file: str = "references/normative_formulas.md",
     u_ref_rel: float = 0.0,
-    include_full_gost: bool = False
+    include_full_gost: bool = False,
+    fr_model: str = "full"
 ) -> dict:
     """
     Выполняет статистическую обработку прецизионности, правильности и неопределенности
@@ -459,7 +472,7 @@ def anova_precision_analysis(
         }
         if include_full_gost:
             res["gost_full"] = evaluate_gost_limits_and_bias(
-                replicates_groups, nominal_value, grand_mean, None, rsd_i, u_ref_rel, formulas_file, formulas
+                replicates_groups, nominal_value, grand_mean, None, rsd_i, u_ref_rel, formulas_file, formulas, fr_model=fr_model
             )
         return res
 
@@ -561,7 +574,7 @@ def anova_precision_analysis(
     }
     if include_full_gost:
         res["gost_full"] = evaluate_gost_limits_and_bias(
-            replicates_groups, nominal_value, grand_mean, rsd_r, rsd_i, u_ref_rel, formulas_file, formulas
+            replicates_groups, nominal_value, grand_mean, rsd_r, rsd_i, u_ref_rel, formulas_file, formulas, fr_model=fr_model
         )
     return res
 
@@ -819,17 +832,18 @@ def format_statistics_report(stats_res: dict, level_label: str = "1") -> str:
     ))
     gost_full = stats_res.get("gost_full")
     if isinstance(gost_full, dict):
+        fr_tag = " (формула Excel)" if gost_full.get("fr_model") == "student" else ""
         lines.extend((
-            f"- **Расширенная оценка по СТБ ИСО 5725-4/6 и ГОСТ 34100**:",
+            f"- **Расширенная оценка по СТБ ИСО 5725-4/6 и ГОСТ 34100{fr_tag}**:",
             f"  * Коэффициент извлечения $\\bar{{R}}$: **{gost_full.get('r_mean')}** ($u(\\bar{{R}}) = {gost_full.get('u_recovery')}$)",
             f"  * Значимость смещения ($t_{{calc}}$ / $t_{{crit}}$): **{gost_full.get('t_calc')} / {gost_full.get('t_crit')}** ({'значимо' if gost_full.get('bias_significant') else 'незначимо'})",
-            f"  * Неопределенность смещения $u_{{rel}}(f_R)$: **{gost_full.get('u_rel_fR_percent')}%**",
+            f"  * Неопределенность смещения $u_{{rel}}(f_R)${fr_tag}: **{gost_full.get('u_rel_fR_percent')}%**",
         ))
         if "repeatability_limit_r_percent" in gost_full:
             lines.extend((
                 f"  * Предел повторяемости $r$: **{gost_full.get('repeatability_limit_r_percent')}%**, предел $r_{{I(TO)}}$: **{gost_full.get('intermediate_limit_r_ito_percent')}%**",
                 f"  * Критическая разность $CD$: **{gost_full.get('critical_difference_cd_percent')}%**, норматив $K$: **{gost_full.get('trueness_norm_k_percent')}%**",
-                f"  * Полная неопределенность ГОСТ 34100 ($k_{{repro}}=1.4, k=2$): $u_c = {gost_full.get('combined_uncertainty_full_percent')}\\%$, $U = {gost_full.get('expanded_uncertainty_full_percent')}\\%$",
+                f"  * Полная неопределенность ГОСТ 34100{fr_tag} ($k_{{repro}}=1.4, k=2$): $u_c = {gost_full.get('combined_uncertainty_full_percent')}\\%$, $U = {gost_full.get('expanded_uncertainty_full_percent')}\\%$",
             ))
     return "\n".join(lines)
 
@@ -853,6 +867,7 @@ def main():
         help="Относительная стандартная неопределенность опорного значения u_rel(X_REF), %% (по умолчанию 0.0 или из JSON)."
     )
     parser.add_argument("--full", action="store_true", help="Включить полную оценку по ГОСТ 34100 и СТБ ИСО 5725-4/6.")
+    parser.add_argument("--fr-model", choices=("full", "student"), default="full", help="Модель u(f_R)/f_R: 'full' (ГОСТ) или 'student' (формула Excel).")
     parser.add_argument("--json", action="store_true", help="Вывести результат в формате JSON.")
 
     args = parser.parse_args()
@@ -877,7 +892,8 @@ def main():
                 nominal_value=nominal,
                 formulas_file=args.formulas_file,
                 u_ref_rel=u_ref_rel,
-                include_full_gost=args.full
+                include_full_gost=args.full,
+                fr_model=args.fr_model
             )
             if args.json:
                 print(json.dumps(res, ensure_ascii=False, indent=2))
@@ -901,7 +917,8 @@ def main():
                     nominal_value=nominal,
                     formulas_file=args.formulas_file,
                     u_ref_rel=u_ref_rel,
-                    include_full_gost=args.full
+                    include_full_gost=args.full,
+                    fr_model=args.fr_model
                 )
                 operator.setitem(all_results, str(lvl_key), res)
                 reports.append(format_statistics_report(res, level_label=str(lvl_key)))

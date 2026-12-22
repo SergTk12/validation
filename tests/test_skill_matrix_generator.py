@@ -108,6 +108,78 @@ class TestSkillMatrixGenerator(unittest.TestCase):
                 max_attempts=1,
             )
 
+    def test_parameterized_per_pair_and_full_gost_bounds(self):
+        """Проверка параметризованной генерации с контролем каждой пары (a, b) и U по ГОСТ 34100."""
+        res = generate_validation_matrix(
+            level_centers=(0.1948608, 0.8512, 7.296),
+            target_rsd_r=(10.6, 8.7, 10.6),
+            target_rsd_i=(12.5, 12.2, 12.5),
+            num_series=4,
+            seed=130,
+            u_ref_rel=(1.98429821, 3.71549033, 3.48231617),
+            mid_par_bounds=(8.0, 9.5),
+            outer_par_bounds=(9.6, 12.0),
+            mid_per_pair_rsd_bounds=(8.0, 9.5),
+            outer_per_pair_rsd_bounds=(9.6, 12.0),
+            rsd_r_bounds=(7.0, 12.0),
+            rsd_i_bounds=(10.0, 15.0),
+            cochran_bounds=(0.0, 0.89),
+            grubbs_bounds=(1.0, 1.481),
+            u_exp_full_bounds=(32.0, 36.0),
+            k_repro=1.4,
+            decimals=3,
+            include_full_gost=True,
+            require_both_fr_models=True,
+            max_attempts=50000,
+        )
+        stats = res["level_statistics"]
+        for lvl in (1, 2, 3):
+            st = stats[lvl]
+            self.assertTrue(all(8.0 <= p <= 12.0 for p in st["pair_rsd_percents"]))
+            self.assertLess(st["cochran_criterion"], 0.89)
+            self.assertTrue(1.0 <= st["grubbs_criterion"] <= 1.481)
+            self.assertTrue(7.0 <= st["rsd_repeatability_percent"] <= 12.0)
+            self.assertTrue(10.0 <= st["rsd_intermediate_precision_percent"] <= 15.0)
+            self.assertLess(st["rsd_repeatability_percent"], st["rsd_intermediate_precision_percent"])
+            self.assertTrue(32.0 <= st["expanded_uncertainty_full_percent"] <= 36.0)
+            self.assertTrue(32.0 <= st["expanded_uncertainty_excel_fr_percent"] <= 36.0)
+
+        self.assertLess(max(stats[2]["pair_rsd_percents"]), min(stats[1]["pair_rsd_percents"]))
+        self.assertLess(max(stats[2]["pair_rsd_percents"]), min(stats[3]["pair_rsd_percents"]))
+
+    def test_per_level_tuple_bounds_and_grand_mean(self):
+        """Проверка поуровневых 3-кортежей границ (U_full, RSD, grand_mean_bounds)."""
+        res = generate_validation_matrix(
+            level_centers=(0.12768, 0.8664, 6.84),
+            target_rsd_r=(5.2, 3.4, 7.4),
+            target_rsd_i=(7.7, 7.4, 10.5),
+            num_series=4,
+            seed=1029,
+            u_ref_rel=(3.696, 3.499, 3.49),
+            mid_par_bounds=(2.7, 4.0),
+            outer_par_bounds=((4.2, 6.2), (2.7, 4.0), (6.5, 8.3)),
+            mid_per_pair_rsd_bounds=(2.7, 4.0),
+            outer_per_pair_rsd_bounds=((4.2, 6.2), (2.7, 4.0), (6.5, 8.3)),
+            rsd_r_bounds=((4.0, 6.2), (2.6, 4.1), (6.4, 8.5)),
+            rsd_i_bounds=((6.2, 8.6), (6.0, 8.4), (9.5, 11.6)),
+            cochran_bounds=(0.0, 0.89),
+            grubbs_bounds=(1.0, 1.481),
+            u_exp_full_bounds=((20.2, 24.8), (20.2, 24.8), (28.2, 31.8)),
+            grand_mean_bounds=((0.10, 0.20), (0.75, 1.10), (6.00, 8.00)),
+            k_repro=1.4,
+            decimals=3,
+            include_full_gost=True,
+            fr_model="student",
+            max_attempts=50000,
+        )
+        stats = res["level_statistics"]
+        self.assertTrue(20.2 <= stats[1]["expanded_uncertainty_full_percent"] <= 24.8)
+        self.assertTrue(20.2 <= stats[2]["expanded_uncertainty_full_percent"] <= 24.8)
+        self.assertTrue(28.2 <= stats[3]["expanded_uncertainty_full_percent"] <= 31.8)
+        self.assertTrue(0.10 <= stats[1]["overall_mean_mg_kg"] <= 0.20)
+        self.assertTrue(0.75 <= stats[2]["overall_mean_mg_kg"] <= 1.10)
+        self.assertTrue(6.00 <= stats[3]["overall_mean_mg_kg"] <= 8.00)
+
 
 if __name__ == "__main__":
     unittest.main()
